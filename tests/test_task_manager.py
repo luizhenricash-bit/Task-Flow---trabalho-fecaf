@@ -48,6 +48,7 @@ class TestTarefa:
         assert tarefa.descricao == "Descrição"
         assert tarefa.prioridade == "alta"
         assert tarefa.status == "a_fazer"  # status padrão
+        assert tarefa.prazo is None
 
     def test_tarefa_titulo_vazio_levanta_erro(self):
         """Título vazio deve gerar ValueError."""
@@ -77,6 +78,12 @@ class TestTarefa:
         assert d["titulo"] == "Teste Dict"
         assert d["prioridade"] == "baixa"
         assert "criado_em" in d
+        assert "prazo" in d
+
+    def test_tarefa_com_prazo(self):
+        """Verifica se a tarefa aceita o campo de prazo."""
+        tarefa = Tarefa(id=6, titulo="Prazo", descricao="Desc", prazo="31/12/2025")
+        assert tarefa.prazo == "31/12/2025"
 
 
 # =============================================================================
@@ -93,9 +100,10 @@ class TestCriarTarefa:
 
     def test_criar_tarefa_incrementa_id(self, gerenciador):
         """IDs devem ser incrementados automaticamente a cada nova tarefa."""
-        t1 = gerenciador.criar_tarefa("T1", "Desc")
+        t1 = gerenciador.criar_tarefa("T1", "Desc", prazo="10/10/2025")
         t2 = gerenciador.criar_tarefa("T2", "Desc")
         assert t1.id == 1
+        assert t1.prazo == "10/10/2025"
         assert t2.id == 2
 
     def test_criar_tarefa_aumenta_total(self, gerenciador):
@@ -167,9 +175,10 @@ class TestAtualizarTarefa:
 
     def test_atualizar_prioridade(self, gerenciador_com_tarefas):
         """Deve atualizar a prioridade corretamente."""
-        gerenciador_com_tarefas.atualizar_tarefa(3, prioridade="alta")
+        gerenciador_com_tarefas.atualizar_tarefa(3, prioridade="alta", prazo="01/01/2026")
         tarefa = gerenciador_com_tarefas.buscar_tarefa(3)
         assert tarefa.prioridade == "alta"
+        assert tarefa.prazo == "01/01/2026"
 
     def test_atualizar_status_invalido(self, gerenciador_com_tarefas):
         """Status inválido no update deve lançar ValueError."""
