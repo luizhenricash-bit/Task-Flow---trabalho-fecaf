@@ -28,7 +28,7 @@ class Tarefa:
     """
 
     def __init__(self, id: int, titulo: str, descricao: str,
-                 prioridade: str = "media", status: str = "a_fazer"):
+                 prioridade: str = "media", status: str = "a_fazer", prazo: str = None):
         # Validações antes de criar a tarefa
         if not titulo or not titulo.strip():
             raise ValueError("O título da tarefa não pode ser vazio.")
@@ -42,6 +42,7 @@ class Tarefa:
         self.descricao = descricao.strip()
         self.prioridade = prioridade
         self.status = status
+        self.prazo = prazo
         self.criado_em = datetime.now().strftime("%d/%m/%Y %H:%M")
 
     def to_dict(self) -> dict:
@@ -52,12 +53,14 @@ class Tarefa:
             "descricao": self.descricao,
             "prioridade": self.prioridade,
             "status": self.status,
+            "prazo": self.prazo,
             "criado_em": self.criado_em,
         }
 
     def __repr__(self):
+        prazo_str = f", prazo='{self.prazo}'" if self.prazo else ""
         return (f"Tarefa(id={self.id}, titulo='{self.titulo}', "
-                f"prioridade='{self.prioridade}', status='{self.status}')")
+                f"prioridade='{self.prioridade}', status='{self.status}'{prazo_str})")
 
 
 class GerenciadorTarefas:
@@ -81,7 +84,7 @@ class GerenciadorTarefas:
     # CREATE — Criar uma nova tarefa
     # -------------------------------------------------------------------------
     def criar_tarefa(self, titulo: str, descricao: str = "",
-                     prioridade: str = "media") -> Tarefa:
+                     prioridade: str = "media", prazo: str = None) -> Tarefa:
         """
         Cria e armazena uma nova tarefa.
 
@@ -98,6 +101,7 @@ class GerenciadorTarefas:
             titulo=titulo,
             descricao=descricao,
             prioridade=prioridade,
+            prazo=prazo
         )
         self._tarefas[self._proximo_id] = nova_tarefa
         self._proximo_id += 1
@@ -144,7 +148,7 @@ class GerenciadorTarefas:
     # -------------------------------------------------------------------------
     def atualizar_tarefa(self, id: int, titulo: str = None,
                          descricao: str = None, prioridade: str = None,
-                         status: str = None) -> Tarefa:
+                         status: str = None, prazo: str = None) -> Tarefa:
         """
         Atualiza os campos de uma tarefa existente.
         Apenas os campos informados (não-None) serão alterados.
@@ -178,6 +182,9 @@ class GerenciadorTarefas:
             if status not in STATUS_VALIDOS:
                 raise ValueError(f"Status inválido. Use: {STATUS_VALIDOS}")
             tarefa.status = status
+
+        if prazo is not None:
+            tarefa.prazo = prazo
 
         return tarefa
 
