@@ -63,12 +63,12 @@ class TestTarefa:
     def test_tarefa_prioridade_invalida_levanta_erro(self):
         """Prioridade fora dos valores permitidos deve gerar ValueError."""
         with pytest.raises(ValueError, match="Prioridade"):
-            Tarefa(id=1, titulo="Tarefa", prioridade="urgente")
+            Tarefa(id=1, titulo="Tarefa", descricao="Desc", prioridade="urgente")
 
     def test_tarefa_status_invalido_levanta_erro(self):
         """Status fora dos valores permitidos deve gerar ValueError."""
         with pytest.raises(ValueError, match="Status"):
-            Tarefa(id=1, titulo="Tarefa", status="pausado")
+            Tarefa(id=1, titulo="Tarefa", descricao="Desc", status="pausado")
 
     def test_tarefa_to_dict(self):
         """Verifica se to_dict() retorna todos os campos esperados."""
