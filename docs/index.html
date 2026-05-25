@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — TechFlow Solutions</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    /* =============================================
+       VARIÁVEIS GLOBAIS DE COR E TIPOGRAFIA
+       Centralizadas aqui para fácil personalização
+       ============================================= */
+    :root {
+      --bg:        #0f1117;
+      --bg2:       #171921;
+      --bg3:       #1e2130;
+      --border:    #2a2d3a;
+      --border2:   #3a3d4a;
+      --text:      #e8eaf0;
+      --text2:     #8b8fa8;
+      --text3:     #555870;
+      --accent:    #4f8ef7;
+      --accent2:   #3a6fd8;
+      --amber:     #f5a623;
+      --green:     #3ecf8e;
+      --red:       #f06060;
+      --font-main: 'IBM Plex Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --radius:    8px;
+      --radius-lg: 12px;
+    }
+
+    /* =============================================
+       RESET E BASE
+       ============================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-main);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0 0 3rem;
+    }
+
+    /* =============================================
+       CABEÇALHO DO SISTEMA
+       ============================================= */
+    header {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Ícone SVG da logo */
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: var(--accent);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .logo-icon svg { width: 18px; height: 18px; fill: #fff; }
+
+    .logo-text h1 {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text p {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+    }
+
+    /* Contadores de resumo no topo */
+    .stats {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      font-size: 12px;
+      font-family: var(--font-mono);
+      padding: 4px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border2);
+      color: var(--text2);
+      background: var(--bg3);
+    }
+
+    .stat-pill span { font-weight: 600; color: var(--text); }
+
+    /* =============================================
+       FORMULÁRIO DE ADICIONAR TAREFA
+       ============================================= */
+    .form-section {
+      max-width: 1100px;
+      margin: 1.5rem auto 0;
+      padding: 0 1.5rem;
+    }
+
+    .form-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 11px;
+      color: var(--text3);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Inputs e selects com estilo dark */
+    input[type="text"], select {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-family: var(--font-main);
+      font-size: 14px;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="text"]::placeholder { color: var(--text3); }
+
+    #inp-titulo { width: 260px; }
+    #inp-desc   { width: 220px; }
+
+    select option { background: var(--bg3); }
+
+    /* Botão principal de adicionar */
+    .btn-add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 8px 18px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+      font-family: var(--font-main);
+    }
+
+    .btn-add:hover  { background: var(--accent2); }
+    .btn-add:active { transform: scale(0.97); }
+
+    /* =============================================
+       QUADRO KANBAN
+       ============================================= */
+    .board {
+      max-width: 1100px;
+      margin: 1.25rem auto 0;
+      padding: 0 1.5rem;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    /* Cada coluna do Kanban */
+    .col {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      min-height: 320px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Faixa colorida no topo de cada coluna */
+    .col-todo  { border-top: 2px solid var(--accent); }
+    .col-prog  { border-top: 2px solid var(--amber); }
+    .col-done  { border-top: 2px solid var(--green); }
+
+    .col-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .col-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-family: var(--font-mono);
+    }
+
+    .col-todo  .col-title { color: var(--accent); }
+    .col-prog  .col-title { color: var(--amber); }
+    .col-done  .col-title { color: var(--green); }
+
+    /* Bolinha com contagem de cards */
+    .col-count {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 1px 8px;
+      color: var(--text2);
+    }
+
+    /* Área onde os cards ficam empilhados */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    /* =============================================
+       CARDS DE TAREFA
+       ============================================= */
+    .card {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      transition: border-color 0.15s;
+    }
+
+    .card:hover { border-color: var(--border2); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    .card-desc {
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    /* Badge colorido de prioridade */
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+
+    .badge-alta  { background: rgba(240,96,96,0.15);  color: #f06060; border: 1px solid rgba(240,96,96,0.3); }
+    .badge-media { background: rgba(245,166,35,0.15); color: #f5a623; border: 1px solid rgba(245,166,35,0.3); }
+    .badge-baixa { background: rgba(62,207,142,0.15); color: #3ecf8e; border: 1px solid rgba(62,207,142,0.3); }
+
+    /* Botões de ação dentro do card */
+    .card-actions { display: flex; gap: 6px; }
+
+    .btn-card {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      padding: 3px 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--text2);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-card:hover { background: var(--bg2); color: var(--text); border-color: var(--border2); }
+
+    .btn-card.iniciar:hover  { border-color: var(--accent); color: var(--accent); }
+    .btn-card.concluir:hover { border-color: var(--green);  color: var(--green); }
+    .btn-card.del:hover      { border-color: var(--red);    color: var(--red); }
+
+    .done-label {
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--green);
+      opacity: 0.6;
+      padding: 3px 0;
+    }
+
+    /* Mensagem quando a coluna está vazia */
+    .empty {
+      text-align: center;
+      color: var(--text3);
+      font-size: 12px;
+      font-family: var(--font-mono);
+      padding: 2.5rem 0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* =============================================
+       RESPONSIVIDADE — telas menores
+       ============================================= */
+    @media (max-width: 700px) {
+      .board { grid-template-columns: 1fr; }
+      #inp-titulo, #inp-desc { width: 100%; }
+      .form-card { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================
+       CABEÇALHO
+       ========================================== -->
+  <header>
+    <div class="logo">
+      <div class="logo-icon">
+        <!-- Ícone de checklist em SVG -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+        </svg>
+      </div>
+      <div class="logo-text">
+        <h1>TaskFlow</h1>
+        <p>TechFlow Solutions · Startup de Logística</p>
+      </div>
+    </div>
+
+    <!-- Contadores dinâmicos atualizados pelo JavaScript -->
+    <div class="stats">
+      <div class="stat-pill">Total <span id="s-total">0</span></div>
+      <div class="stat-pill">A fazer <span id="s-todo">0</span></div>
+      <div class="stat-pill">Em progresso <span id="s-prog">0</span></div>
+      <div class="stat-pill">Concluído <span id="s-done">0</span></div>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       FORMULÁRIO DE NOVA TAREFA
+       ========================================== -->
+  <div class="form-section">
+    <div class="form-card">
+
+      <div class="form-group">
+        <label>Título</label>
+        <input type="text" id="inp-titulo" placeholder="Nome da tarefa..." />
+      </div>
+
+      <div class="form-group">
+        <label>Descrição</label>
+        <input type="text" id="inp-desc" placeholder="Descrição opcional..." />
+      </div>
+
+      <div class="form-group">
+        <label>Prioridade</label>
+        <select id="inp-prio">
+          <option value="media">Média</option>
+          <option value="alta">Alta</option>
+          <option value="baixa">Baixa</option>
+        </select>
+      </div>
+
+      <!-- Ao clicar chama a função criarTarefa() do JavaScript -->
+      <button class="btn-add" onclick="criarTarefa()">+ Adicionar tarefa</button>
+
+    </div>
+  </div>
+
+  <!-- ==========================================
+       QUADRO KANBAN — 3 colunas
+       ========================================== -->
+  <div class="board">
+
+    <!-- Coluna 1: A Fazer -->
+    <div class="col col-todo">
+      <div class="col-header">
+        <span class="col-title">A Fazer</span>
+        <span class="col-count" id="cnt-todo">0</span>
+      </div>
+      <div class="cards" id="col-todo"></div>
+    </div>
+
+    <!-- Coluna 2: Em Progresso -->
+    <div class="col col-prog">
+      <div class="col-header">
+        <span class="col-title">Em Progresso</span>
+        <span class="col-count" id="cnt-prog">0</span>
+      </div>
+      <div class="cards" id="col-prog"></div>
+    </div>
+
+    <!-- Coluna 3: Concluído -->
+    <div class="col col-done">
+      <div class="col-header">
+        <span class="col-title">Concluído</span>
+        <span class="col-count" id="cnt-done">0</span>
+      </div>
+      <div class="cards" id="col-done"></div>
+    </div>
+
+  </div>
+
+  <!-- ==========================================
+       JAVASCRIPT — Toda a lógica do sistema
+       ========================================== -->
+  <script>
+
+    // -------------------------------------------------------
+    // DADOS INICIAIS
+    // Array de objetos — cada objeto é uma tarefa
+    // Equivale ao dicionário self._tarefas do Python
+    // -------------------------------------------------------
+    let tarefas = [
+      { id: 1, titulo: "Configurar ambiente de desenvolvimento",   descricao: "Instalar Python, pip, VSCode e dependências.",          prioridade: "alta",  status: "concluido"    },
+      { id: 2, titulo: "Implementar autenticação de usuários",     descricao: "Criar sistema de login com validação de credenciais.",  prioridade: "alta",  status: "em_progresso" },
+      { id: 3, titulo: "Criar tela de listagem de tarefas",        descricao: "Interface com filtros de status e prioridade.",         prioridade: "media", status: "em_progresso" },
+      { id: 4, titulo: "Escrever documentação do projeto",         descricao: "README, comentários de código e guia de instalação.",   prioridade: "baixa", status: "a_fazer"      },
+      { id: 5, titulo: "Configurar GitHub Actions (CI/CD)",        descricao: "Pipeline para rodar testes a cada commit.",             prioridade: "alta",  status: "a_fazer"      },
+      { id: 6, titulo: "Implementar CRUD de tarefas",              descricao: "Operações Create, Read, Update e Delete.",              prioridade: "alta",  status: "concluido"    },
+      { id: 7, titulo: "Criar testes automatizados com Pytest",    descricao: "Cobertura de todos os casos de uso do sistema.",        prioridade: "media", status: "a_fazer"      },
+      { id: 8, titulo: "Criar quadro Kanban no GitHub Projects",   descricao: "Organizar tarefas nas três colunas do Kanban.",         prioridade: "media", status: "concluido"    },
+      { id: 9, titulo: "Adicionar campo de prazo nas tarefas",     descricao: "Mudança de escopo: permitir data limite por tarefa.",   prioridade: "media", status: "a_fazer"      },
+      { id: 10, titulo: "Implementar filtro de tarefas vencidas",  descricao: "Destacar tarefas com prazo expirado.",                  prioridade: "baixa", status: "a_fazer"      },
+    ];
+
+    // Contador para gerar IDs únicos automaticamente
+    let proxId = 11;
+
+    // -------------------------------------------------------
+    // FUNÇÃO: avancar(id)
+    // Move a tarefa para o próximo status no fluxo:
+    //   a_fazer → em_progresso → concluido
+    // -------------------------------------------------------
+    function avancar(id) {
+      const tarefa = tarefas.find(t => t.id === id); // busca pelo id
+      if (!tarefa) return;
+
+      if (tarefa.status === "a_fazer")       tarefa.status = "em_progresso";
+      else if (tarefa.status === "em_progresso") tarefa.status = "concluido";
+
+      renderizar(); // redesenha o quadro com os dados atualizados
+    }
+
+    // -------------------------------------------------------
+    // FUNÇÃO: deletar(id)
+    // Remove a tarefa com o id informado da lista
+    // -------------------------------------------------------
+    function deletar(id) {
+      // filter retorna um novo array sem o item com esse id
+      tarefas = tarefas.filter(t => t.id !== id);
+      renderizar();
+    }
+
+    // -------------------------------------------------------
+    // FUNÇÃO: criarTarefa()
+    // Lê os campos do formulário e cria uma nova tarefa
+    // -------------------------------------------------------
+    function criarTarefa() {
+      const titulo = document.getElementById("inp-titulo").value.trim();
+      if (!titulo) {
+        // Se o título estiver vazio, destaca o campo (validação)
+        document.getElementById("inp-titulo").focus();
+        return;
+      }
+
+      const descricao  = document.getElementById("inp-desc").value.trim();
+      const prioridade = document.getElementById("inp-prio").value;
+
+      // Adiciona o novo objeto ao array de tarefas
+      tarefas.push({
+        id: proxId++,   // incrementa o ID a cada nova tarefa
+        titulo,
+        descricao,
+        prioridade,
+        status: "a_fazer" // toda tarefa nova começa em "A Fazer"
+      });
+
+      // Limpa os campos do formulário
+      document.getElementById("inp-titulo").value = "";
+      document.getElementById("inp-desc").value   = "";
+
+      renderizar(); // redesenha o quadro
+    }
+
+    // -------------------------------------------------------
+    // FUNÇÃO: cardHTML(tarefa)
+    // Recebe um objeto tarefa e retorna o HTML do card
+    // Chamada dentro de renderizar() para cada tarefa
+    // -------------------------------------------------------
+    function cardHTML(t) {
+      // Define o botão de ação dependendo do status atual
+      let acaoBotao = "";
+      if (t.status === "a_fazer") {
+        acaoBotao = `<button class="btn-card iniciar" onclick="avancar(${t.id})">Iniciar</button>`;
+      } else if (t.status === "em_progresso") {
+        acaoBotao = `<button class="btn-card concluir" onclick="avancar(${t.id})">Concluir</button>`;
+      } else {
+        acaoBotao = `<span class="done-label">✓ concluído</span>`;
+      }
+
+      // Template literal — monta o HTML do card com os dados da tarefa
+      return `
+        <div class="card">
+          <div class="card-top">
+            <span class="card-title">${t.titulo}</span>
+            <span class="badge badge-${t.prioridade}">${t.prioridade}</span>
+          </div>
+          ${t.descricao ? `<div class="card-desc">${t.descricao}</div>` : ""}
+          <div class="card-actions">
+            ${acaoBotao}
+            <button class="btn-card del" onclick="deletar(${t.id})">Remover</button>
+          </div>
+        </div>`;
+    }
+
+    // -------------------------------------------------------
+    // FUNÇÃO: renderizar()
+    // Função principal — redesenha TODO o quadro Kanban
+    // É chamada sempre que algo muda (criar, mover, deletar)
+    // -------------------------------------------------------
+    function renderizar() {
+      // Separa as tarefas em 3 grupos por status
+      const grupos = { a_fazer: [], em_progresso: [], concluido: [] };
+      tarefas.forEach(t => grupos[t.status].push(t));
+
+      // Mapeia cada status para os IDs dos elementos HTML correspondentes
+      const mapa = {
+        a_fazer:      { col: "col-todo", cnt: "cnt-todo", stat: "s-todo" },
+        em_progresso: { col: "col-prog", cnt: "cnt-prog", stat: "s-prog" },
+        concluido:    { col: "col-done", cnt: "cnt-done", stat: "s-done" },
+      };
+
+      // Para cada status, atualiza a coluna no HTML
+      for (const [status, ids] of Object.entries(mapa)) {
+        const arr = grupos[status];
+        const colEl = document.getElementById(ids.col);
+
+        // Se não há tarefas, mostra mensagem vazia; senão, gera os cards
+        colEl.innerHTML = arr.length
+          ? arr.map(cardHTML).join("")
+          : `<div class="empty">— vazia —</div>`;
+
+        // Atualiza o contador da coluna
+        document.getElementById(ids.cnt).textContent  = arr.length;
+        document.getElementById(ids.stat).textContent = arr.length;
+      }
+
+      // Atualiza o total geral no cabeçalho
+      document.getElementById("s-total").textContent = tarefas.length;
+    }
+
+    // Chama renderizar() ao carregar a página pela primeira vez
+    renderizar();
+
+  </script>
+
+</body>
+</html>
