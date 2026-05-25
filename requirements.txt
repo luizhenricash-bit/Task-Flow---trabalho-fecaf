@@ -1,0 +1,5 @@
+# Dependências do projeto TaskFlow — TechFlow Solutions
+# Instale com: pip install -r requirements.txt
+
+pytest==8.1.1          # Framework de testes automatizados
+pytest-cov==5.0.0      # Plugin de cobertura de código para o Pytest
