@@ -77,7 +77,7 @@ taskflow/
 
 ```bash
 # 1. Clone o repositório
-git clone https://github.com/SEU_USUARIO/taskflow.git
+git clone https://github.com/luizhenricash-bit/Task-Flow---trabalho-fecaf
 cd taskflow
 
 # 2. (Opcional) Crie um ambiente virtual
